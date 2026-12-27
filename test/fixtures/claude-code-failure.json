@@ -1,0 +1,16 @@
+{
+  "session_id": "session-1",
+  "transcript_path": "/home/dev/.claude/projects/app/session-1.jsonl",
+  "cwd": "/home/dev/app",
+  "permission_mode": "default",
+  "hook_event_name": "PostToolUseFailure",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "npm test",
+    "description": "Run tests"
+  },
+  "tool_use_id": "toolu_2",
+  "error": "Exit code 1\nTests  1 failed | 4 passed (5)",
+  "is_interrupt": false,
+  "duration_ms": 37
+}

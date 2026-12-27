@@ -1,0 +1,15 @@
+{
+  "session_id": "session-1",
+  "turn_id": "turn-1",
+  "transcript_path": "/home/dev/.codex/sessions/session-1.jsonl",
+  "cwd": "/home/dev/app",
+  "model": "gpt-5.4",
+  "permission_mode": "default",
+  "hook_event_name": "PostToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "npm test"
+  },
+  "tool_response": "Tests  1 failed | 4 passed (5)\n",
+  "tool_use_id": "call_1"
+}
