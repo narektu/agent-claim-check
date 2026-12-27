@@ -6,11 +6,13 @@ export interface Segment {
 }
 
 const OPERATORS: readonly Operator[] = ["&&", "||", ";", "|", "&"];
+const HERE_DOCUMENT = /^<<-?[ \t]*(["']?)([\w.-]+)\1/;
 const REDIRECT = /^(?:\d*|&)(?:>>|>\||>|<)(?:&\d+|&-)?/;
 
 export function parseShell(input: string): Segment[] {
   const segments: Segment[] = [];
   let words: string[] = [];
+  let hereDocumentEnds: string[] = [];
   let i = 0;
 
   const endSegment = (next: Operator | null): void => {
@@ -33,10 +35,11 @@ export function parseShell(input: string): Segment[] {
     }
     if (char === "\n") {
       endSegment(";");
-      i += 1;
+      i = skipHereDocuments(input, i + 1, hereDocumentEnds);
+      hereDocumentEnds = [];
       continue;
     }
-    if (/\s/.test(char)) {
+    if (/[\s()]/.test(char)) {
       i += 1;
       continue;
     }
@@ -45,8 +48,18 @@ export function parseShell(input: string): Segment[] {
       i = newline === -1 ? input.length : i + newline;
       continue;
     }
+    if (rest.startsWith("<<<")) {
+      i = skipRedirectTarget(input, i + 3);
+      continue;
+    }
     if (rest.startsWith("<<")) {
-      break;
+      const hereDocument = HERE_DOCUMENT.exec(rest);
+      if (hereDocument === null) {
+        break;
+      }
+      hereDocumentEnds.push(hereDocument[2] ?? "");
+      i += hereDocument[0].length;
+      continue;
     }
 
     const redirect = REDIRECT.exec(rest)?.[0] ?? (rest.startsWith("&>") ? "&>" : undefined);
@@ -71,7 +84,29 @@ export function parseShell(input: string): Segment[] {
   }
 
   endSegment(null);
-  return segments;
+  return withoutTrailingSeparator(segments);
+}
+
+function withoutTrailingSeparator(segments: Segment[]): Segment[] {
+  const last = segments.at(-1);
+  if (last?.next !== ";") {
+    return segments;
+  }
+  return [...segments.slice(0, -1), { ...last, next: null }];
+}
+
+function skipHereDocuments(input: string, start: number, ends: readonly string[]): number {
+  let i = start;
+  for (const end of ends) {
+    let line: string;
+    do {
+      const newline = input.indexOf("\n", i);
+      const lineEnd = newline === -1 ? input.length : newline;
+      line = input.slice(i, lineEnd).trim();
+      i = lineEnd + 1;
+    } while (line !== end && i < input.length);
+  }
+  return i;
 }
 
 function skipRedirectTarget(input: string, start: number): number {
@@ -88,7 +123,7 @@ function readWord(input: string, start: number): { text: string; end: number } {
 
   while (i < input.length) {
     const char = input.charAt(i);
-    if (/[\s;|&<>]/.test(char)) break;
+    if (/[\s;|&<>()]/.test(char)) break;
 
     if (char === "\\") {
       text += input.charAt(i + 1);
@@ -116,6 +151,12 @@ function readQuoted(input: string, start: number): { text: string; end: number }
   let i = start + 1;
 
   while (i < input.length && input.charAt(i) !== quote) {
+    if (quote === '"' && input.startsWith("$(", i)) {
+      const end = findClosingParenthesis(input, i + 1);
+      text += input.slice(i, end);
+      i = end;
+      continue;
+    }
     if (quote === '"' && input.charAt(i) === "\\") i += 1;
     text += input.charAt(i);
     i += 1;

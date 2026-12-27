@@ -47,6 +47,26 @@ describe("parseShell", () => {
         ["npm test", null],
       ],
     ],
+    [
+      "cat > a.ts <<'EOF'\nnpm run build\nEOF\nnpm test",
+      [
+        ["cat", ";"],
+        ["npm test", null],
+      ],
+    ],
+    ["cat <<< hello", [["cat", null]]],
+    [
+      "(cd web && npm test)",
+      [
+        ["cd web", "&&"],
+        ["npm test", null],
+      ],
+    ],
+    ["npm test\n", [["npm test", null]]],
+    [
+      'git commit -m "$(cat <<EOF\nsay "hi"\nnpm test\nEOF\n)"',
+      [['git commit -m $(cat <<EOF\nsay "hi"\nnpm test\nEOF\n)', null]],
+    ],
     ["", []],
   ] as const)("%s", (input, expected) => {
     const actual = parseShell(input).map(({ words, next }) => [words.join(" "), next]);
