@@ -1,0 +1,12 @@
+{
+  "name": "agent-claim-check",
+  "interface": { "displayName": "agent-claim-check" },
+  "plugins": [
+    {
+      "name": "agent-claim-check",
+      "source": { "source": "local", "path": "./plugins/codex" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

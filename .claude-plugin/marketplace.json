@@ -1,0 +1,12 @@
+{
+  "name": "agent-claim-check",
+  "description": "Checks what AI coding agents claim against what they actually did.",
+  "owner": { "name": "Narek" },
+  "plugins": [
+    {
+      "name": "agent-claim-check",
+      "source": "./plugins/claude-code",
+      "description": "Checks the agent's claims about tests, builds, lint and types."
+    }
+  ]
+}

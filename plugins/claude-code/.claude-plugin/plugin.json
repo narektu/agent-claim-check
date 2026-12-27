@@ -1,0 +1,8 @@
+{
+  "name": "agent-claim-check",
+  "version": "0.1.0",
+  "description": "Checks what the agent claims about tests, builds, lint and types against what it ran.",
+  "author": { "name": "Narek" },
+  "repository": "https://github.com/narektu/agent-claim-check",
+  "license": "MIT"
+}
