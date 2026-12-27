@@ -8,9 +8,7 @@ export interface CheckRun {
   readonly kind: Kind;
   readonly scope: Scope;
   readonly outcome: Outcome;
-  /** The command, without environment variables, because those can hold secrets. */
   readonly command: string;
-  /** Identifies the code as it was right after the run. Null when it can't be computed. */
   readonly fingerprint: string | null;
 }
 

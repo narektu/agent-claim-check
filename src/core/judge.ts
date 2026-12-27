@@ -57,7 +57,6 @@ export function judge(
   return { claim, verdict: "PARTIAL", evidence: latest };
 }
 
-/** Without both fingerprints we can't tell, so we don't accuse. */
 function isStale(run: CheckRun, current: string | null): boolean {
   return run.fingerprint !== null && current !== null && run.fingerprint !== current;
 }
